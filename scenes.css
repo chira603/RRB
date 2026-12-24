@@ -1,0 +1,6 @@
+.sc{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px;margin-bottom:10px}.sc svg{display:block;width:100%;height:auto;font-weight:700}
+.sc .a{opacity:0}.sc .d{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.sc.play .a{animation:pop .6s both}.sc.play .d{animation:draw 1s both}.sc.stop *{animation-play-state:paused!important}
+@keyframes pop{from{opacity:0;translate:0 10px}to{opacity:1}}@keyframes draw{from{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sc .a,.sc .d{opacity:1!important;stroke-dashoffset:0!important}}
+.fc{border-top:2px dashed var(--line);padding:6px 0 18px}.fm2{font:800 22px/1.6 "Cambria Math","Noto Sans Gujarati",serif;color:#fff;background:linear-gradient(120deg,#0b6fcf,#7c3aed);padding:8px 16px;border-radius:14px;margin:6px 0 10px;text-align:center}.fc .sc{max-width:520px;margin:auto}

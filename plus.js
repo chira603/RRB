@@ -1,0 +1,28 @@
+// upgrades: theme, resume, mistake book, bookmarks, daily test, streak, info
+(()=>{const g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},p=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const day=(t=Date.now())=>new Date(t).toLocaleDateString('en-CA');
+const streak=()=>{const d=g('rrb-days',[]);let t=Date.now(),n=0;if(!d.includes(day(t)))t-=864e5;while(d.includes(day(t))){n++;t-=864e5}return n};
+const nav=document.querySelector('.top nav'),isMock=!!window.QB;
+const dark=v=>document.body.classList.toggle('dark',v);dark(g('rrb-dark',false));
+if(isMock){const b=document.createElement('button');b.id='theme';b.textContent='🌙';b.setAttribute('aria-label','ડાર્ક મોડ');nav.append(b);b.onclick=()=>{dark(!document.body.classList.contains('dark'));p('rrb-dark',document.body.classList.contains('dark'))}}
+else{document.getElementById('theme')?.addEventListener('click',()=>p('rrb-dark',document.body.classList.contains('dark')));
+const strip=()=>{const a=document.getElementById('app');if(location.hash.length>1||a.querySelector('.px'))return;a.insertAdjacentHTML('afterbegin',`<div class="px"><div class="pstat"><div><b>🔥 ${streak()}</b>દિવસ સળંગ</div><div><b>${g('mock-hist',[]).length}</b>ટેસ્ટ આપી</div><div><b>${g('rrb-wrong',[]).length}</b>ભૂલો બાકી</div></div><div class="plinks"><a href="mock.html#daily">⚡ આજના 10 પ્રશ્નો</a><a href="mock.html#wrong">🩹 ભૂલો સુધારો</a><a href="mock.html">📝 મોક ટેસ્ટ</a></div></div>`)};
+addEventListener('hashchange',()=>setTimeout(strip));setTimeout(strip);return}
+const byId=new Map(Q.map(q=>[q.i,q])),list=k=>g(k,[]).map(i=>byId.get(i)).filter(Boolean);
+window.save=()=>{if(st&&!st.done)p('rrb-live',{title:st.title,name:st.name,mode:st.mode,secs:st.secs,el:st.el,cur:st.cur,an:st.an,vis:st.vis,mk:st.mk,tm:st.tm,q:st.qs.map(q=>[q.i,q.p])})};
+const resume=()=>{const l=g('rrb-live');if(!l)return;const qs=l.q.map(([i,m])=>{const q=byId.get(i);return m?{...q,p:m,o:m.map(k=>q.o[k]),oi:q.oi&&m.map(k=>q.oi[k]),a:m.indexOf(q.a)}:q});run({title:l.title,name:l.name,mode:l.mode,secs:l.secs,qs});for(const k of ['el','cur','an','vis','mk','tm'])st[k]=l[k];draw()};
+const draw0=draw;draw=()=>{draw0();save();const q=st.qs[st.cur],b=document.createElement('button'),on=()=>g('rrb-star',[]).includes(q.i);b.className='star';const t=()=>b.textContent=on()?'★ સેવ કરેલો':'☆ સેવ કરો';t();b.onclick=()=>{p('rrb-star',on()?g('rrb-star',[]).filter(i=>i!==q.i):[...g('rrb-star',[]),q.i]);t()};document.querySelector('.qn').append(b)};
+const fin0=fin;fin=()=>{st.done=1;const w=new Set(g('rrb-wrong',[]));st.qs.forEach((q,i)=>{if(st.an[i]!=null)st.an[i]===q.a?w.delete(q.i):w.add(q.i)});p('rrb-wrong',[...w]);p('rrb-days',[...new Set([...g('rrb-days',[]),day()])].slice(-400));try{localStorage.removeItem('rrb-live')}catch(e){}fin0()};
+const drill=(title,qs)=>{if(!qs.length)return alert('હજુ અહીં કોઈ પ્રશ્ન નથી. પહેલાં ટેસ્ટ આપો.');startP(title,shuf(qs).slice(0,50))};
+const daily=()=>{let s=+day().replace(/-/g,'');const r=()=>(s=(s*48271)%2147483647)/2147483647,a=[...QA],out=[];while(out.length<10&&a.length)out.push(a.splice(r()*a.length|0,1)[0]);startP('આજના 10 પ્રશ્નો · '+day(),out)};
+window.PX={resume,daily,wrong:()=>drill('ભૂલ સુધાર',list('rrb-wrong')),star:()=>drill('સેવ કરેલા પ્રશ્નો',list('rrb-star')),date:v=>{p('rrb-exam',v);home()}};
+const home0=home;home=()=>{home0();if(st)st.done=1;const h=g('mock-hist',[]),ex=g('rrb-exam',''),left=ex?Math.ceil((new Date(ex+'T00:00')-new Date(day()+'T00:00'))/864e5):null,l=g('rrb-live');
+const cnt=T.map((n,i)=>({n,i,c:Q.filter(q=>q.t===i).length})).filter(x=>x.c&&x.i).sort((a,b)=>b.c-a.c),sh=Object.keys(S).length,max=cnt[0]?.c||1;
+A.insertAdjacentHTML('afterbegin',`<div class="px">${l?`<button class="btn r pres" onclick="PX.resume()">▶ અધૂરી ટેસ્ટ ચાલુ કરો: ${esc(l.title)} (${l.an.filter(x=>x!=null).length}/${l.q.length})</button>`:''}
+<div class="pstat"><div><b>🔥 ${streak()}</b>દિવસ સળંગ</div><div><b>${h.length}</b>ટેસ્ટ આપી</div><div><b>${h.length?Math.max(...h.map(x=>x.pct)).toFixed(0)+'%':'—'}</b>શ્રેષ્ઠ સ્કોર</div><div><b>${left==null?'—':left<0?'✔':left}</b>પરીક્ષાને દિવસ<input type="date" value="${ex}" aria-label="પરીક્ષા તારીખ" onchange="PX.date(this.value)"></div></div>
+<div class="plinks"><button onclick="PX.daily()">⚡ આજના 10 પ્રશ્નો</button><button onclick="PX.wrong()">🩹 ભૂલ સુધાર (${g('rrb-wrong',[]).length})</button><button onclick="PX.star()">★ સેવ કરેલા (${g('rrb-star',[]).length})</button></div></div>`);
+A.insertAdjacentHTML('beforeend',`<div class="box"><h3>📊 કયા ટોપિકમાંથી વધુ પ્રશ્નો આવ્યા? (${sh} શિફ્ટ)</h3>${cnt.slice(0,12).map(x=>`<div class="bar"><span>${esc(x.n)}</span><div><i style="width:${x.c/max*100}%;background:#0b6fcf"></i></div><em>${x.c} પ્ર.</em></div>`).join('')}</div>
+<div class="box"><h3>🚉 સ્ટેશન માસ્ટર પસંદગી પ્રક્રિયા</h3><ol><li><b>CBT-1:</b> 100 પ્રશ્નો, 90 મિનિટ (ગણિત 30, રીઝનિંગ 30, સામાન્ય જ્ઞાન 40)</li><li><b>CBT-2:</b> 120 પ્રશ્નો, 90 મિનિટ (ગણિત 35, રીઝનિંગ 35, સામાન્ય જ્ઞાન 50)</li><li><b>CBAT:</b> એપ્ટિટ્યુડ ટેસ્ટ</li><li>દસ્તાવેજ ચકાસણી અને મેડિકલ</li></ol><small>CBT માં ખોટા જવાબે −⅓ ગુણ. અરજી પહેલાં સત્તાવાર RRB જાહેરાત તપાસો.</small></div>
+<p class="khint">⌨️ કીબોર્ડ: 1–4 જવાબ · ← → પ્રશ્ન બદલો · M રિવ્યૂ માર્ક</p>`)};
+addEventListener('keydown',e=>{if(!st||st.done||!document.querySelector('.pal')||e.ctrlKey||e.metaKey||/INPUT/.test(e.target.tagName))return;const k=+e.key;if(k>=1&&k<=4)document.querySelectorAll('.op')[k-1]?.click();else if(e.key==='ArrowRight')mv(1);else if(e.key==='ArrowLeft')mv(-1);else if(e.key.toLowerCase()==='m'&&st.mode==='act')sn(1)});
+home();const hs=location.hash.slice(1);if(hs==='daily'||hs==='wrong')PX[hs]()})();
